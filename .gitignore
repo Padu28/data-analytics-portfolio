@@ -1,0 +1,29 @@
+# ---- Data (too large / licence terms) — share download instructions instead ----
+**/data/*.csv
+**/data/*.zip
+**/data/*.parquet
+!**/data/README.md
+# Small simulated files you WANT on GitHub can be force-added: git add -f path/to/file.csv
+
+# ---- Secrets: NEVER commit these ----
+*.json.key
+*service-account*.json
+credentials*.json
+.env
+*.env
+
+# ---- Python / Jupyter ----
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ---- Power BI temp files ----
+*.pbix.bak
+~$*

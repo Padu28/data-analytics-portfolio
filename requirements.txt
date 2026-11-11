@@ -1,0 +1,12 @@
+# Install with:  pip install -r requirements.txt
+pandas>=2.0
+numpy>=1.24
+matplotlib>=3.7
+seaborn>=0.13
+scipy>=1.10
+jupyter>=1.0
+# Project 1 (optional — only if you query BigQuery directly from Python)
+google-cloud-bigquery[pandas]>=3.11
+# Project 2 & 3 (optional — only if you read from PostgreSQL in Python)
+sqlalchemy>=2.0
+psycopg2-binary>=2.9
