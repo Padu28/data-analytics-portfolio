@@ -1,0 +1,280 @@
+createOrReplace
+
+	table ab_users
+
+		column user_id
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: user_id
+
+		column variant_group
+			dataType: string
+			summarizeBy: none
+			sourceColumn: variant_group
+
+		column landing_page
+			dataType: string
+			summarizeBy: none
+			sourceColumn: landing_page
+
+		column assignment_date
+			dataType: dateTime
+			formatString: dd mmm yyyy
+			summarizeBy: none
+			sourceColumn: assignment_date
+
+		column converted
+			dataType: int64
+			formatString: 0
+			summarizeBy: sum
+			sourceColumn: converted
+
+		partition ab_users = m
+			mode: import
+			source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Padmashree\OneDrive\Desktop\data-analytics-portfolio\data-analytics-portfolio\project-03-ab-testing\data\ab_users_clean.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    H = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    T = Table.TransformColumnTypes(H, {{"user_id", Int64.Type}, {"variant_group", type text}, {"landing_page", type text}, {"assignment_date", type date}, {"converted", Int64.Type}}, "en-US")
+				in
+				    T
+
+	table ab_daily
+
+		column assignment_date
+			dataType: dateTime
+			formatString: dd mmm
+			summarizeBy: none
+			sourceColumn: assignment_date
+
+		column variant_group
+			dataType: string
+			summarizeBy: none
+			sourceColumn: variant_group
+
+		column users
+			dataType: int64
+			formatString: #,0
+			summarizeBy: sum
+			sourceColumn: users
+
+		column conversions
+			dataType: int64
+			formatString: #,0
+			summarizeBy: sum
+			sourceColumn: conversions
+
+		partition ab_daily = m
+			mode: import
+			source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Padmashree\OneDrive\Desktop\data-analytics-portfolio\data-analytics-portfolio\project-03-ab-testing\data\ab_daily.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    H = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    T = Table.TransformColumnTypes(H, {{"assignment_date", type date}, {"variant_group", type text}, {"users", Int64.Type}, {"conversions", Int64.Type}}, "en-US")
+				in
+				    T
+
+	table ab_summary
+
+		column metric
+			dataType: string
+			summarizeBy: none
+			sourceColumn: metric
+
+		column value
+			dataType: string
+			summarizeBy: none
+			sourceColumn: value
+
+		partition ab_summary = m
+			mode: import
+			source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Padmashree\OneDrive\Desktop\data-analytics-portfolio\data-analytics-portfolio\project-03-ab-testing\data\ab_results_summary.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    H = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    T = Table.TransformColumnTypes(H, {{"metric", type text}, {"value", type text}})
+				in
+				    T
+
+	table integrity_waterfall
+
+		column step_order
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: step_order
+
+		column step
+			dataType: string
+			summarizeBy: none
+			sourceColumn: step
+			sortByColumn: step_order
+
+		column users
+			dataType: int64
+			formatString: #,0
+			summarizeBy: sum
+			sourceColumn: users
+
+		partition integrity_waterfall = m
+			mode: import
+			source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Padmashree\OneDrive\Desktop\data-analytics-portfolio\data-analytics-portfolio\project-03-ab-testing\data\integrity_waterfall.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    H = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    T = Table.TransformColumnTypes(H, {{"step_order", Int64.Type}, {"step", type text}, {"users", Int64.Type}}, "en-US")
+				in
+				    T
+
+	table sim_segments
+
+		column metric
+			dataType: string
+			summarizeBy: none
+			sourceColumn: metric
+
+		column segment
+			dataType: string
+			summarizeBy: none
+			sourceColumn: segment
+
+		column n_control
+			dataType: int64
+			formatString: #,0
+			summarizeBy: sum
+			sourceColumn: n_control
+
+		column n_treatment
+			dataType: int64
+			formatString: #,0
+			summarizeBy: sum
+			sourceColumn: n_treatment
+
+		column control_pct
+			dataType: double
+			formatString: 0.00
+			summarizeBy: none
+			sourceColumn: control_pct
+
+		column treatment_pct
+			dataType: double
+			formatString: 0.00
+			summarizeBy: none
+			sourceColumn: treatment_pct
+
+		column lift_pp
+			dataType: double
+			formatString: +0.00;-0.00;0.00
+			summarizeBy: sum
+			sourceColumn: lift_pp
+
+		column ci_low_pp
+			dataType: double
+			formatString: +0.00;-0.00;0.00
+			summarizeBy: sum
+			sourceColumn: ci_low_pp
+
+		column ci_high_pp
+			dataType: double
+			formatString: +0.00;-0.00;0.00
+			summarizeBy: sum
+			sourceColumn: ci_high_pp
+
+		column p_value
+			dataType: double
+			formatString: 0.0000
+			summarizeBy: none
+			sourceColumn: p_value
+
+		column bonferroni_alpha
+			dataType: double
+			formatString: 0.0000
+			summarizeBy: none
+			sourceColumn: bonferroni_alpha
+
+		column significant_after_bonferroni
+			dataType: string
+			summarizeBy: none
+			sourceColumn: significant_after_bonferroni
+
+		partition sim_segments = m
+			mode: import
+			source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Padmashree\OneDrive\Desktop\data-analytics-portfolio\data-analytics-portfolio\project-03-ab-testing\data\SIMULATED_segment_results.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    H = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    T = Table.TransformColumnTypes(H, {{"metric", type text}, {"segment", type text}, {"n_control", Int64.Type}, {"n_treatment", Int64.Type}, {"control_pct", type number}, {"treatment_pct", type number}, {"lift_pp", type number}, {"ci_low_pp", type number}, {"ci_high_pp", type number}, {"p_value", type number}, {"bonferroni_alpha", type number}, {"significant_after_bonferroni", type text}}, "en-US")
+				in
+				    T
+
+	table _Measures
+
+		measure Users = COUNTROWS ( ab_users )
+			formatString: #,0
+
+		measure Conversions = SUM ( ab_users[converted] )
+			formatString: #,0
+
+		measure 'Conversion Rate' = DIVIDE ( [Conversions], [Users] )
+			formatString: 0.00%
+
+		measure 'Control Rate' = CALCULATE ( [Conversion Rate], ab_users[variant_group] = "control" )
+			formatString: 0.00%
+
+		measure 'Treatment Rate' = CALCULATE ( [Conversion Rate], ab_users[variant_group] = "treatment" )
+			formatString: 0.00%
+
+		measure 'Control Users' = CALCULATE ( [Users], ab_users[variant_group] = "control" )
+			formatString: #,0
+
+		measure 'Treatment Users' = CALCULATE ( [Users], ab_users[variant_group] = "treatment" )
+			formatString: #,0
+
+		measure 'Absolute Lift pp' = ( [Treatment Rate] - [Control Rate] ) * 100
+			formatString: +0.00" pp";-0.00" pp"
+
+		measure 'Relative Lift %' = DIVIDE ( [Treatment Rate] - [Control Rate], [Control Rate] )
+			formatString: +0.00%;-0.00%
+
+		measure 'Treatment Share %' = DIVIDE ( [Treatment Users], [Users] )
+			formatString: 0.00%
+
+		measure 'SE Rate' = SQRT ( DIVIDE ( [Conversion Rate] * ( 1 - [Conversion Rate] ), [Users] ) )
+			formatString: 0.0000%
+
+		measure 'CI Lower' = [Conversion Rate] - 1.96 * [SE Rate]
+			formatString: 0.00%
+
+		measure 'CI Upper' = [Conversion Rate] + 1.96 * [SE Rate]
+			formatString: 0.00%
+
+		measure 'Daily Users' = SUM ( ab_daily[users] )
+			formatString: #,0
+
+		measure 'Daily Treatment Share %' = DIVIDE ( CALCULATE ( SUM ( ab_daily[users] ), ab_daily[variant_group] = "treatment" ), SUM ( ab_daily[users] ) )
+			formatString: 0.0%
+
+		measure 'Cumulative Conversion %' = VAR d = MAX ( ab_daily[assignment_date] ) RETURN DIVIDE ( CALCULATE ( SUM ( ab_daily[conversions] ), ab_daily[assignment_date] <= d ), CALCULATE ( SUM ( ab_daily[users] ), ab_daily[assignment_date] <= d ) )
+			formatString: 0.00%
+
+		measure 'P Value' = VALUE ( CALCULATE ( SELECTEDVALUE ( ab_summary[value] ), ab_summary[metric] = "p_value" ) )
+			formatString: 0.000
+
+		measure 'SRM P Value' = VALUE ( CALCULATE ( SELECTEDVALUE ( ab_summary[value] ), ab_summary[metric] = "srm_p_value" ) )
+			formatString: 0.00
+
+		measure 'CI Lift Text' = "95% CI: " & FORMAT ( VALUE ( CALCULATE ( SELECTEDVALUE ( ab_summary[value] ), ab_summary[metric] = "ci95_low_pp" ) ), "+0.00;-0.00" ) & " to " & FORMAT ( VALUE ( CALCULATE ( SELECTEDVALUE ( ab_summary[value] ), ab_summary[metric] = "ci95_high_pp" ) ), "+0.00;-0.00" ) & " pp"
+
+		measure Decision = CALCULATE ( SELECTEDVALUE ( ab_summary[value] ), ab_summary[metric] = "decision" )
+
+		column Dummy
+			dataType: int64
+			isHidden
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: [Dummy]
+
+		partition _Measures = calculated
+			mode: import
+			source = ROW ( "Dummy", 0 )

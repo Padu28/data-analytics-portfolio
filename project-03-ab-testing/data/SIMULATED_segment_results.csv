@@ -1,0 +1,6 @@
+metric,segment,n_control,n_treatment,control_pct,treatment_pct,lift_pp,ci_low_pp,ci_high_pp,p_value,bonferroni_alpha,significant_after_bonferroni
+conversion,All users,30032,29968,8.2545,9.2065,0.952,0.5003,1.4037,0.0,0.05,Yes
+conversion,desktop,12083,11953,10.3203,11.0684,0.7481,-0.0333,1.5295,0.0606,0.0167,No
+conversion,mobile,15557,15580,6.6658,7.9525,1.2867,0.7087,1.8647,0.0,0.0167,Yes
+conversion,tablet,2392,2435,8.1522,8.0903,-0.0618,-1.6031,1.4795,0.9373,0.0167,No
+checkout_error (guardrail),All users,30032,29968,2.0278,2.0522,0.0244,-0.2019,0.2506,0.8329,0.05,Guardrail OK

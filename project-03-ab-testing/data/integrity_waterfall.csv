@@ -1,0 +1,5 @@
+step_order,step,users
+1,Raw event rows,294478
+2,Unique users,290584
+3,"Minus users with >1 row (all 3,893 misaligned rows sit here)",-3894
+4,Clean users analysed,286690
